@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paraf Doc</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+:root{--navy:#14285A;--navy2:#1F4FD8;--accent:#3A6BF0;--red:#B02418;--ink:#222a35;--muted:#5d6675;
+--line:#dfe3ea;--soft:#f4f6fa;--side:#f7f8fb;--w-side:290px}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:"Segoe UI",Calibri,Arial,sans-serif;font-size:16px;line-height:1.55}
+a{color:var(--navy2)}
+a:hover{color:var(--navy)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;
+background:linear-gradient(90deg,#14285A,#1A3A8F);color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.topbar .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;font-size:19px;letter-spacing:.2px}
+.topbar .brand img{width:34px;height:34px;display:block;border-radius:8px}
+.topbar .sub{font-weight:400;opacity:.8;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menuBtn{display:none;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:6px;font:inherit;font-size:14px;padding:5px 10px;cursor:pointer}
+.layout{display:flex;min-height:calc(100vh - 56px)}
+nav.side{position:sticky;top:56px;align-self:flex-start;width:var(--w-side);flex:0 0 var(--w-side);height:calc(100vh - 56px);
+overflow-y:auto;background:var(--side);border-right:1px solid var(--line);padding:14px 10px 24px}
+.search{position:relative;margin:0 4px 12px}
+.search input{width:100%;padding:8px 30px 8px 10px;border:1px solid #c9cfda;border-radius:6px;font:inherit;font-size:15px;background:#fff}
+.search input:focus{outline:2px solid var(--navy2);outline-offset:-1px;border-color:var(--navy2)}
+.search button{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;display:none;padding:2px 6px}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin:2px 0 6px 12px;border-left:1px solid var(--line);padding-left:6px}
+.tree li.closed>ul{display:none}
+.tree .row{display:flex;align-items:center}
+.tree a{flex:1;display:block;padding:5px 8px;border-radius:5px;text-decoration:none;color:var(--ink);font-size:15px}
+.tree>li>.row>a{font-weight:700;color:var(--navy)}
+.tree a:hover{background:#e9edf6;color:var(--navy)}
+.tree a.active,.tree>li>.row>a.active{background:var(--navy2);color:#fff}
+.tree .tog{flex:0 0 26px;height:26px;border:0;background:none;cursor:pointer;color:var(--muted);border-radius:5px;font-size:12px}
+.tree .tog:hover{background:#e9edf6}
+.tree .tog::before{content:"\25BE";display:inline-block;transition:transform .15s}
+.tree li.closed>.row>.tog::before{transform:rotate(-90deg)}
+#results{display:none}
+#results .count{font-size:13px;color:var(--muted);margin:0 8px 8px}
+#results a{display:block;padding:7px 8px;border-radius:5px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+#results a:hover{background:#e9edf6}
+#results strong{display:block;color:var(--navy);font-size:15px}
+#results small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+#results mark,.content mark.hit{background:#dbe6ff;color:inherit;padding:0 1px;border-radius:2px}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.page{max-width:900px;width:100%;margin:0 auto;padding:28px 40px 12px}
+.crumbs{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--navy2)}
+.page-head{border-bottom:3px solid var(--navy2);padding-bottom:12px;margin-bottom:22px}
+h1{color:var(--navy);font-size:32px;line-height:1.2;margin:0}
+.lead{margin:8px 0 0;font-size:18px;color:var(--navy2)}
+.content [id],mark.hit{scroll-margin-top:72px}
+.content h2{color:var(--navy);font-size:23px;margin:30px 0 10px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.content h3{color:var(--navy2);font-size:19px;margin:24px 0 8px}
+.content ul{padding-left:22px}
+.content ul li::marker{color:var(--navy2)}
+.content ol{padding-left:24px}
+.content ol>li::marker{color:var(--navy2);font-weight:700}
+.content li{margin:4px 0}
+.content code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.9em;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--navy)}
+kbd,.ui{display:inline-block;font-family:inherit;font-size:.92em;font-weight:600;color:var(--navy2);background:#edf2ff;border:1px solid #cfdcff;border-radius:5px;padding:0 6px;white-space:nowrap}
+figure.fig{margin:18px 0;text-align:center}
+img.shot{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 12px rgba(20,40,90,.10);cursor:zoom-in}
+img.stamp{max-width:420px;width:100%;height:auto}
+figure.fig figcaption{margin-top:6px;font-size:14px;color:var(--muted);font-style:italic}
+#zoom{position:fixed;inset:0;z-index:50;background:rgba(15,25,45,.85);display:none;overflow:auto;cursor:zoom-out;padding:24px}
+#zoom.on{display:block}
+#zoom img{display:block;margin:auto;max-width:100%;background:#fff;border-radius:6px}
+.table-wrap{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left;font-weight:700;padding:8px 10px}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#f8f9fc}
+.hint{margin:16px 0;padding:10px 14px 10px 16px;border-radius:6px;border-left:5px solid;background:#eef3fd;border-color:var(--navy2)}
+.hint-label{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--navy2);margin-bottom:2px}
+.hint-body>:first-child{margin-top:0}.hint-body>:last-child{margin-bottom:0}
+.hint-success{background:#edf7ef;border-color:#2e7d43}.hint-success .hint-label{color:#2e7d43}
+.hint-warning{background:#fdf4e6;border-color:#C27A10}.hint-warning .hint-label{color:#A86400}
+.hint-danger{background:#fbeceb;border-color:var(--red)}.hint-danger .hint-label{color:var(--red)}
+ol.stepper{list-style:none;counter-reset:st;padding:0;margin:18px 0}
+ol.stepper>li{counter-increment:st;position:relative;padding:0 0 16px 46px;margin:0}
+ol.stepper>li::before{content:counter(st);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--navy2);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+ol.stepper>li:not(:last-child)::after{content:"";position:absolute;left:14px;top:32px;bottom:2px;width:2px;background:var(--line)}
+ol.stepper>li>strong:first-child{display:block;color:var(--navy);margin-top:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:16px 0}
+a.card{display:block;padding:14px;border:1px solid var(--line);border-top:3px solid var(--navy2);border-radius:8px;text-decoration:none;color:var(--ink)}
+a.card:hover{box-shadow:0 3px 14px rgba(20,40,90,.14)}
+a.card strong{display:block;color:var(--navy);margin-bottom:4px}
+a.card span{font-size:14px;color:var(--muted)}
+a.card.main{border-top-color:#2e7d43;background:#f6fbf7}
+.hero{display:flex;gap:18px;align-items:center;margin:4px 0 18px}
+.hero img{width:72px;height:72px;border-radius:16px;flex:0 0 72px}
+.hero p{margin:0;font-size:17px}
+.pager{max-width:900px;width:100%;margin:10px auto 0;padding:0 40px;display:flex;gap:12px}
+.pager a{flex:1;display:block;padding:10px 14px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:var(--ink)}
+.pager a:hover{border-color:var(--navy2)}
+.pager a small{display:block;color:var(--muted);font-size:13px}
+.pager a strong{color:var(--navy)}
+.pager .next{text-align:right}
+.pager .empty{flex:1}
+footer{margin-top:auto;padding:24px 40px 22px;text-align:center;font-size:13px;color:var(--muted)}
+footer span{display:inline-block;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:860px){
+ #menuBtn{display:block}
+ nav.side{position:fixed;top:56px;left:0;z-index:15;transform:translateX(-100%);transition:transform .2s,visibility .2s;visibility:hidden;width:min(320px,88vw)}
+ body.menu-open nav.side{transform:none;visibility:visible;box-shadow:4px 0 16px rgba(0,0,0,.18)}
+ .page{padding:20px 16px 8px}.pager{padding:0 16px;flex-direction:column}footer{padding:20px 16px}h1{font-size:26px}.topbar .sub{display:none}
+}
+@media print{
+ .topbar,nav.side,.pager,#zoom{display:none!important}.layout{display:block}.page{max-width:none;padding:0}body{font-size:11pt}
+ img.shot{box-shadow:none;max-height:22cm;page-break-inside:avoid}figure.fig,.hint,table,ol.stepper>li{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <button id="menuBtn" type="button" aria-label="Afficher le menu">&#9776; Menu</button>
+ <a class="brand" href="#/"><img src="logo.svg" alt="">Paraf Doc</a>
+ <span class="sub">Signature électronique qualifiée avec la carte eID</span>
+</header>
+<div class="layout">
+ <nav class="side" aria-label="Sommaire">
+  <div class="search"><input id="q" type="text" placeholder="Rechercher dans l'aide…" autocomplete="off" aria-label="Rechercher"><button id="qClear" type="button" aria-label="Effacer">&times;</button></div>
+  <div id="results"></div>
+  <ul class="tree" id="tree"></ul>
+ </nav>
+ <main>
+
+<!-- 1. Accueil -->
+<article class="page" id="page-1" data-path="paraf" hidden><header class="page-head"><p class="crumbs"></p><h1>Paraf</h1><p class="lead">Signer vos documents officiels avec votre carte d'identité, en quelques secondes.</p></header><div class="content">
+<div class="hero"><img src="logo.svg" alt=""><p>Paraf signe vos PDF avec votre <strong>carte d'identité belge (eID)</strong>. La signature est <strong>qualifiée</strong> : elle a la même valeur qu'une signature manuscrite partout dans l'Union européenne.</p></div>
+<div class="cards">
+ <a class="card main" href="#/utilisation-rapide"><strong>Utilisation rapide</strong><span>Signer un document en 5 étapes : commencez ici.</span></a>
+ <a class="card" href="#/signer"><strong>Signer des PDF</strong><span>Un ou plusieurs documents, le cachet, plusieurs signataires.</span></a>
+ <a class="card" href="#/verifier"><strong>Vérifier une signature</strong><span>Qui a signé, quand, et si c'est valable.</span></a>
+ <a class="card" href="#/historique"><strong>Historique</strong><span>Retrouver tout ce qui a été signé, par société.</span></a>
+ <a class="card" href="#/ma-signature"><strong>Ma signature manuscrite</strong><span>Dans le cachet, et pour Word ou Excel.</span></a>
+ <a class="card" href="#/installer"><strong>Installer Paraf</strong><span>Première installation et logiciel eID.</span></a>
+</div>
+<h2 id="p1-ce-que-fait-paraf">Ce que fait Paraf</h2>
+<ul>
+<li><strong>Signer</strong> un ou plusieurs PDF avec la carte eID et votre code PIN</li>
+<li><strong>Vérifier</strong> les signatures d'un PDF reçu</li>
+<li><strong>Ranger</strong> automatiquement les documents signés, par société et par année</li>
+<li><strong>Ajouter votre signature manuscrite</strong> dans le cachet visible, ou la coller dans Word et Excel</li>
+</ul>
+<h2 id="p1-ce-quil-vous-faut">Ce qu'il vous faut</h2>
+<div class="table-wrap"><table><thead><tr><th>Élément</th><th>Détail</th></tr></thead><tbody>
+<tr><td>Carte eID</td><td>Votre carte d'identité belge et son <strong>code PIN</strong></td></tr>
+<tr><td>Lecteur de carte</td><td>Un lecteur de carte à puce USB</td></tr>
+<tr><td>Logiciel eID</td><td>Logiciel officiel gratuit ; Paraf propose de l'installer s'il manque</td></tr>
+<tr><td>Windows 10 ou 11</td><td>Avec une connexion Internet (horodatage officiel)</td></tr>
+</tbody></table></div>
+<h2 id="p1-une-lecture-a-deux-vitesses">Une lecture à deux vitesses</h2>
+<p>Pressé ? <a href="#/utilisation-rapide">Utilisation rapide</a> suffit pour signer. Les autres pages détaillent chaque onglet de Paraf et répondent aux questions plus précises : valeur juridique, dépannage, glossaire.</p>
+</div></article>
+
+<!-- 2. Utilisation rapide -->
+<article class="page" id="page-2" data-path="utilisation-rapide" hidden><header class="page-head"><p class="crumbs"></p><h1>Utilisation rapide</h1><p class="lead">Signer un ou plusieurs PDF en 5 étapes.</p></header><div class="content">
+<figure class="fig"><img class="shot" src="img/signer.png" alt="Onglet Signer un PDF avec trois documents prêts à signer"><figcaption>L'onglet « Signer un PDF », prêt à signer trois documents</figcaption></figure>
+<ol class="stepper">
+<li><strong>Insérez votre carte eID</strong>dans le lecteur, puis lancez Paraf. La pastille en haut à droite indique <span class="ui">Prêt</span>.</li>
+<li><strong>Glissez vos PDF</strong>dans la zone en pointillés, ou cliquez dessus pour les choisir. Vous pouvez en mettre plusieurs.</li>
+<li><strong>Indiquez la société</strong>concernée (et un motif si vous voulez, par exemple « Assemblée générale du 12 mars 2026 »).</li>
+<li><strong>Cliquez sur <span class="ui">Signer avec ma carte eID</span></strong>et tapez votre code PIN dans la fenêtre qui s'ouvre, <strong>une fois par document</strong>.</li>
+<li><strong>C'est signé.</strong>Chaque fichier signé est enregistré à côté de l'original, sous le nom <code>nom_signé.pdf</code>, et rangé dans l'historique.</li>
+</ol>
+<figure class="fig"><img class="shot" src="img/signer-resultat.png" alt="Résultat : trois documents signés"><figcaption>Le résultat : la liste des documents signés et le bouton « Ouvrir le dossier »</figcaption></figure>
+<div class="hint hint-info" role="note"><div class="hint-label">Information</div><div class="hint-body"><p>La carte demande le PIN <strong>à chaque document</strong> : c'est une protection légale de votre signature, pas un défaut de Paraf.</p></div></div>
+<h2 id="p2-pour-aller-plus-loin">Pour aller plus loin</h2>
+<div class="cards">
+ <a class="card" href="#/verifier"><strong>Vérifier une signature</strong><span>Contrôler un PDF signé.</span></a>
+ <a class="card" href="#/signer/plusieurs-signataires"><strong>Plusieurs signataires</strong><span>Faire signer un même document à plusieurs.</span></a>
+ <a class="card" href="#/ma-signature"><strong>Ma signature manuscrite</strong><span>L'ajouter dans le cachet.</span></a>
+</div>
+</div></article>
+
+<!-- 3. Installer -->
+<article class="page" id="page-3" data-path="installer" hidden><header class="page-head"><p class="crumbs"></p><h1>Installer Paraf</h1><p class="lead">Une installation sans droits administrateur, en deux minutes.</p></header><div class="content">
+<p>Paraf est un dossier à copier : Java est inclus, rien d'autre à installer que le logiciel eID officiel.</p>
+<ul>
+<li><a href="#/installer/premiere-installation">Première installation</a> - copier Paraf et créer le raccourci</li>
+<li><a href="#/installer/logiciel-eid">Le logiciel eID</a> - l'installer depuis Paraf s'il manque</li>
+</ul>
+</div></article>
+
+<article class="page" id="page-4" data-path="installer/premiere-installation" hidden><header class="page-head"><p class="crumbs"></p><h1>Première installation</h1><p class="lead">Copier Paraf sur votre PC et créer le raccourci.</p></header><div class="content">
+<ol class="stepper">
+<li><strong>Récupérez le fichier</strong><code>Paraf-x.y.z.zip</code> sur la clé USB ou le dossier partagé fourni par votre entreprise.</li>
+<li><strong>Copiez-le sur votre PC</strong>avant de l'ouvrir. Ne lancez jamais Paraf directement depuis la clé USB : certains PC bloquent les programmes lancés depuis une clé.</li>
+<li><strong>Décompressez-le</strong>: clic droit sur le zip → <span class="ui">Extraire tout…</span> → choisissez par exemple <code>C:\Users\&lt;votre nom&gt;\AppData\Local\Programs</code>.</li>
+<li><strong>Créez le raccourci</strong>: dans le dossier <code>Paraf</code>, clic droit sur <code>Paraf.exe</code> → <span class="ui">Envoyer vers</span> → <span class="ui">Bureau (créer un raccourci)</span>.</li>
+<li><strong>Lancez Paraf</strong>depuis le raccourci. La pastille <span class="ui">Prêt</span> apparaît en haut à droite.</li>
+</ol>
+<div class="hint hint-warning" role="note"><div class="hint-label">« Windows a protégé votre ordinateur »</div><div class="hint-body"><p>Normal pour un programme interne non signé par un éditeur : cliquez sur <span class="ui">Informations complémentaires</span> puis <span class="ui">Exécuter quand même</span>. Si le zip a été reçu par e-mail : clic droit sur le zip → Propriétés → cochez <strong>Débloquer</strong> avant d'extraire.</p></div></div>
+</div></article>
+
+<article class="page" id="page-5" data-path="installer/logiciel-eid" hidden><header class="page-head"><p class="crumbs"></p><h1>Le logiciel eID</h1><p class="lead">Le logiciel officiel qui permet à Windows de lire votre carte.</p></header><div class="content">
+<p>S'il n'est pas installé, Paraf affiche un bandeau orange et la pastille indique <span class="ui">Logiciel eID manquant</span>.</p>
+<figure class="fig"><img class="shot" src="img/eid-manquant.png" alt="Bandeau logiciel eID manquant"><figcaption>Le bandeau qui propose d'installer le logiciel eID</figcaption></figure>
+<ol class="stepper">
+<li><strong>Cliquez sur <span class="ui">Installer le logiciel eID</span></strong>puis confirmez. En continuant, vous acceptez les conditions d'utilisation du logiciel eID.</li>
+<li><strong>Acceptez la demande de Windows</strong>(autorisation d'installer). L'installation prend environ une minute.</li>
+<li><strong>Insérez votre carte</strong>: le bandeau disparaît, vous pouvez signer.</li>
+</ol>
+<div class="hint hint-info" role="note"><div class="hint-label">Sans droits administrateur</div><div class="hint-body"><p>Si l'installation n'aboutit pas, demandez au service informatique d'installer le logiciel eID (eid.belgium.be).</p></div></div>
+</div></article>
+
+<!-- 6. Signer -->
+<article class="page" id="page-6" data-path="signer" hidden><header class="page-head"><p class="crumbs"></p><h1>Signer des PDF</h1><p class="lead">Tout ce que fait l'onglet « Signer un PDF ».</p></header><div class="content">
+<ul>
+<li><a href="#/signer/un-ou-plusieurs-pdf">Signer un ou plusieurs PDF</a> - le détail de chaque option</li>
+<li><a href="#/signer/le-cachet-visible">Le cachet visible</a> - ce qui apparaît sur la page</li>
+<li><a href="#/signer/plusieurs-signataires">Plusieurs signataires</a> - faire circuler un document</li>
+</ul>
+</div></article>
+
+<article class="page" id="page-7" data-path="signer/un-ou-plusieurs-pdf" hidden><header class="page-head"><p class="crumbs"></p><h1>Signer un ou plusieurs PDF</h1><p class="lead">Un clic signe tous les documents de la liste.</p></header><div class="content">
+<figure class="fig"><img class="shot" src="img/signer.png" alt="Onglet Signer un PDF"><figcaption>Trois documents prêts à signer</figcaption></figure>
+<h2 id="p7-les-options">Les options</h2>
+<div class="table-wrap"><table><thead><tr><th>Élément</th><th>À quoi il sert</th></tr></thead><tbody>
+<tr><td>Zone en pointillés</td><td>Glissez-y un ou plusieurs PDF, ou cliquez pour les choisir. <span class="ui">Retirer</span> enlève un document, <span class="ui">Tout retirer</span> vide la liste.</td></tr>
+<tr><td>Société concernée</td><td>Range les documents dans l'historique. Choisissez-la ou tapez un nouveau nom : il sera proposé la fois suivante.</td></tr>
+<tr><td>Motif</td><td>Facultatif. Inscrit dans la signature (par exemple « Approbation des comptes 2026 »).</td></tr>
+<tr><td>Cachet visible</td><td>Ajoute le cachet en bas de la dernière page. Voir <a href="#/signer/le-cachet-visible">Le cachet visible</a>.</td></tr>
+<tr><td>Emplacement</td><td><span class="ui">Choisir sur les pages…</span> : placer le cachet où vous voulez, et des copies sur d'autres pages. Voir <a href="#/signer/choisir-les-emplacements">Choisir où placer les cachets</a>.</td></tr>
+<tr><td>Signature manuscrite</td><td>Ajoute votre signature manuscrite dans le cachet, si vous l'avez enregistrée.</td></tr>
+<tr><td>Ranger une copie</td><td>Garde une copie dans l'historique.</td></tr>
+</tbody></table></div>
+<h2 id="p7-ou-sont-les-fichiers">Où sont les fichiers signés ?</h2>
+<p>À côté de chaque original, sous le nom <code>nom_signé.pdf</code>. Paraf n'écrase jamais un autre fichier : si le nom existe déjà, il ajoute « (2) ».</p>
+<p>Un PDF ouvert directement depuis une pièce jointe Outlook est enregistré dans <code>Documents\Paraf - documents signés</code>.</p>
+<h2 id="p7-annuler">Annuler en cours de route</h2>
+<p>Si vous annulez la saisie du PIN, Paraf s'arrête : le résultat indique ce qui a été signé et ce qui reste.</p>
+</div></article>
+
+<article class="page" id="page-8" data-path="signer/le-cachet-visible" hidden><header class="page-head"><p class="crumbs"></p><h1>Le cachet visible</h1><p class="lead">Ce que le lecteur voit en bas de la dernière page.</p></header><div class="content">
+<figure class="fig"><img class="stamp" src="img/cachet.png" alt="Cachet de signature avec signature manuscrite"><figcaption>Le cachet : signature manuscrite, nom du signataire (tel qu'il figure sur la carte), date et heure</figcaption></figure>
+<p>Par défaut, le cachet est placé en bas de la dernière page ; quand plusieurs personnes signent le même document, les cachets se placent côte à côte, deux par ligne. Vous pouvez aussi <a href="#/signer/choisir-les-emplacements">choisir où placer le cachet</a>, et en mettre sur plusieurs pages.</p>
+<div class="hint hint-info" role="note"><div class="hint-label">Bon à savoir</div><div class="hint-body"><p>Le cachet est <strong>purement visuel</strong>. La valeur juridique est dans la signature électronique invisible, liée à votre carte. Toute modification du document après signature est détectée.</p></div></div>
+</div></article>
+
+<article class="page" id="page-8b" data-path="signer/choisir-les-emplacements" hidden><header class="page-head"><p class="crumbs"></p><h1>Choisir où placer les cachets</h1><p class="lead">Un cachet où vous voulez, et des copies sur d'autres pages, avec un seul code PIN.</p></header><div class="content">
+<figure class="fig"><img class="shot" src="img/emplacements.png" alt="Fenêtre Emplacements du cachet"><figcaption>La signature en bas de la page 3, et une copie du cachet en haut de chaque page</figcaption></figure>
+<ol class="stepper">
+<li><strong>Glissez un seul PDF</strong>dans l'onglet Signer (le choix des emplacements se fait document par document).</li>
+<li><strong>Cliquez sur <span class="ui">Choisir sur les pages…</span></strong>sur la ligne « Emplacement ». L'aperçu du document s'ouvre sur la dernière page.</li>
+<li><strong>Tracez le premier cadre</strong>(ou cliquez) : c'est votre <strong>signature électronique</strong>, marquée « Signature ».</li>
+<li><strong>Ajoutez des copies</strong>si vous le souhaitez : tracez d'autres cadres sur la même page ou passez aux autres pages avec <span class="ui">Page suivante ›</span>. <span class="ui">Copier sur toutes les pages</span> place une copie au même endroit sur chaque page, pratique pour parapher.</li>
+<li><strong>Ajustez</strong>: faites glisser un cadre pour le déplacer ; supprimez-le avec le <strong>×</strong> rouge, la touche <kbd>Suppr</kbd> ou un clic droit → <span class="ui">Supprimer ce cachet</span>. <span class="ui">Tout effacer</span> recommence à zéro.</li>
+<li><strong>Cliquez sur <span class="ui">Valider</span></strong>puis signez comme d'habitude : <strong>un seul code PIN</strong>, quel que soit le nombre de cachets.</li>
+</ol>
+<div class="hint hint-info" role="note"><div class="hint-label">Ce qui fait foi</div><div class="hint-body"><p>La valeur juridique est dans la <strong>signature électronique</strong> du document, invisible à l'écran. Les cachets sont des repères pour le lecteur : ils sont couverts par la signature, et toute modification ultérieure serait détectée.</p></div></div>
+<div class="hint hint-success" role="note"><div class="hint-label">Plusieurs signataires</div><div class="hint-body"><p>Sur un document déjà signé par quelqu'un d'autre, vos cachets et vos copies sont ajoutés <strong>sans modifier les signatures précédentes</strong> : chacune reste valable.</p></div></div>
+</div></article>
+
+<article class="page" id="page-9" data-path="signer/plusieurs-signataires" hidden><header class="page-head"><p class="crumbs"></p><h1>Plusieurs signataires</h1><p class="lead">Faire signer un même document par plusieurs personnes.</p></header><div class="content">
+<ol class="stepper">
+<li><strong>Le premier signataire signe</strong>le PDF dans Paraf : il obtient <code>nom_signé.pdf</code>.</li>
+<li><strong>Il transmet ce fichier signé</strong>au suivant (e-mail, dossier partagé).</li>
+<li><strong>Le suivant signe ce même fichier</strong>dans Paraf. Sa signature s'ajoute aux précédentes, et son cachet se place à côté.</li>
+<li><strong>Et ainsi de suite.</strong>Le dernier fichier contient toutes les signatures.</li>
+</ol>
+<div class="hint hint-danger" role="note"><div class="hint-label">Attention</div><div class="hint-body"><p>Ne modifiez jamais un PDF déjà signé (texte, pages, impression en PDF) : les signatures précédentes deviendraient invalides. Signez toujours le fichier <code>_signé.pdf</code> reçu, tel quel.</p></div></div>
+</div></article>
+
+<!-- 10. Vérifier -->
+<article class="page" id="page-10" data-path="verifier" hidden><header class="page-head"><p class="crumbs"></p><h1>Vérifier une signature</h1><p class="lead">Qui a signé, quand, et si la signature est valable.</p></header><div class="content">
+<figure class="fig"><img class="shot" src="img/verifier.png" alt="Onglet Vérifier un PDF"><figcaption>Deux signatures qualifiées valides</figcaption></figure>
+<p>Onglet <span class="ui">Vérifier un PDF</span> : glissez le PDF signé. Paraf affiche une carte par signature avec le nom, la date et le niveau.</p>
+<div class="table-wrap"><table><thead><tr><th>Pastille</th><th>Signification</th></tr></thead><tbody>
+<tr><td>Valide</td><td>La signature est correcte et le document n'a pas été modifié depuis.</td></tr>
+<tr><td>Invalide</td><td>Le document a été modifié après signature, ou la signature est incorrecte.</td></tr>
+<tr><td>Indéterminée</td><td>Paraf n'a pas pu tout contrôler : souvent, les listes de confiance européennes ne sont pas encore chargées (20 secondes après le lancement) ou Internet manque. Réessayez.</td></tr>
+</tbody></table></div>
+<h2 id="p10-autres-outils">Autres outils de vérification</h2>
+<div class="table-wrap"><table><thead><tr><th>Outil</th><th>Comment</th><th>Le document sort de l'entreprise ?</th></tr></thead><tbody>
+<tr><td>Adobe Acrobat Reader</td><td>Ouvrez le PDF → bandeau « Signé et toutes les signatures sont valides » → <span class="ui">Panneau Signature</span></td><td>Non</td></tr>
+<tr><td>Validateur DSS de votre entreprise</td><td>Si votre service informatique en héberge un (application de démonstration DSS). Attendu : TOTAL_PASSED et QESig</td><td>Non</td></tr>
+<tr><td>Validateur de la Commission européenne</td><td>Recherchez « DSS demo webapp validation »</td><td><strong>Oui</strong> : PDF de test uniquement</td></tr>
+</tbody></table></div>
+</div></article>
+
+<!-- 11. Historique -->
+<article class="page" id="page-11" data-path="historique" hidden><header class="page-head"><p class="crumbs"></p><h1>Historique</h1><p class="lead">Retrouver en quelques secondes ce qui a été signé, et par qui.</p></header><div class="content">
+<figure class="fig"><img class="shot" src="img/historique.png" alt="Onglet Historique"><figcaption>L'historique : date, société, document et signataires</figcaption></figure>
+<ul>
+<li><strong>Rechercher</strong> : tapez un nom de document, de société ou de signataire.</li>
+<li><strong>Double-clic</strong> sur une ligne pour ouvrir le document ; <span class="ui">Vérifier</span> contrôle ses signatures.</li>
+<li><strong>Rangement</strong> : <code>Société / Année / document_signé.pdf</code>, par défaut dans <code>Documents\Signatures</code>.</li>
+<li>Quand plusieurs personnes signent le même document, l'historique garde la version la plus complète.</li>
+</ul>
+<h2 id="p11-partager">Partager l'historique entre signataires</h2>
+<ol class="stepper">
+<li><strong>Synchronisez le dossier partagé</strong>SharePoint ou Teams prévu par votre entreprise avec OneDrive.</li>
+<li><strong>Dans l'onglet Historique</strong>, cliquez sur <span class="ui">Changer de dossier…</span> et choisissez ce dossier.</li>
+<li><strong>Tout le monde voit</strong>les mêmes documents et la même liste de sociétés.</li>
+</ol>
+</div></article>
+
+<!-- 12. Ma signature -->
+<article class="page" id="page-12" data-path="ma-signature" hidden><header class="page-head"><p class="crumbs"></p><h1>Ma signature manuscrite</h1><p class="lead">L'enregistrer une fois, puis l'utiliser dans le cachet, Word ou Excel.</p></header><div class="content">
+<figure class="fig"><img class="shot" src="img/signature.png" alt="Onglet Ma signature"><figcaption>L'onglet « Ma signature (image) »</figcaption></figure>
+<ol class="stepper">
+<li><strong>Dessinez votre signature</strong>à la souris, ou <span class="ui">Importer une image…</span> (photo ou scan d'une signature sur papier blanc : le fond devient transparent).</li>
+<li><strong>C'est enregistré automatiquement</strong>et retrouvé au prochain lancement. <span class="ui">Effacer</span> la supprime.</li>
+<li><strong>Dans le cachet eID</strong>: elle est ajoutée d'office (case « Inclure ma signature manuscrite dans le cachet »).</li>
+<li><strong>Pour Word ou Excel</strong>: <span class="ui">Copier pour Word / Excel</span> puis Ctrl+V. <span class="ui">Enregistrer en PNG…</span> donne une image à fond transparent.</li>
+</ol>
+<div class="hint hint-warning" role="note"><div class="hint-label">Attention</div><div class="hint-body"><p>Une image collée dans Word ou Excel n'a pas la valeur d'une signature eID : ne l'utilisez pas pour les actes entre actionnaires.</p></div></div>
+</div></article>
+
+<!-- 13. Référence -->
+<article class="page" id="page-13" data-path="reference" hidden><header class="page-head"><p class="crumbs"></p><h1>Référence</h1><p class="lead">Pour les questions plus précises.</p></header><div class="content">
+<ul>
+<li><a href="#/reference/valeur-juridique">Valeur juridique</a> - ce que vaut une signature Paraf, ce qu'elle contient</li>
+<li><a href="#/reference/depannage">Dépannage</a> - les messages et leurs solutions</li>
+<li><a href="#/reference/glossaire">Glossaire</a> - eID, PIN, QES, PAdES, horodatage…</li>
+</ul>
+</div></article>
+
+<article class="page" id="page-14" data-path="reference/valeur-juridique" hidden><header class="page-head"><p class="crumbs"></p><h1>Valeur juridique</h1><p class="lead">Une signature qualifiée, équivalente à une signature manuscrite.</p></header><div class="content">
+<ul>
+<li>La valeur juridique vient de <strong>votre carte eID</strong> : son certificat de signature est délivré par l'État belge et la clé est protégée dans la puce. Le règlement européen eIDAS donne à cette signature <strong>qualifiée</strong> la même valeur qu'une signature manuscrite.</li>
+<li>Paraf produit le <strong>format européen standard</strong> (PAdES), avec un <strong>horodatage</strong> et les preuves de validité du certificat : la signature reste vérifiable des années plus tard.</li>
+<li>Paraf s'appuie sur <strong>EU DSS</strong>, la bibliothèque de signature de la Commission européenne.</li>
+<li>Les documents signés restent valables même si Paraf est désinstallé ou mis à jour.</li>
+</ul>
+<div class="hint hint-warning" role="note"><div class="hint-label">Données visibles dans la signature</div><div class="hint-body"><p>Comme toute signature eID belge, la signature contient votre nom, votre prénom et votre <strong>numéro de registre national</strong> (qui indique la date de naissance). Toute personne qui reçoit le PDF peut les lire dans les détails de la signature.</p></div></div>
+<div class="hint hint-info" role="note"><div class="hint-label">Recommandation</div><div class="hint-body"><p>Avant les premiers actes officiels (procès-verbaux, conventions d'actionnaires), faites valider la démarche par votre avocat ou votre notaire. Les actes notariés restent du ressort du notaire.</p></div></div>
+</div></article>
+
+<article class="page" id="page-15" data-path="reference/depannage" hidden><header class="page-head"><p class="crumbs"></p><h1>Dépannage</h1><p class="lead">Les messages les plus fréquents et leur solution.</p></header><div class="content">
+<div class="table-wrap"><table><thead><tr><th>Message ou problème</th><th>Solution</th></tr></thead><tbody>
+<tr><td>« Aucune carte eID trouvée »</td><td>Vérifiez que la carte est bien insérée, attendez 5 secondes, réessayez.</td></tr>
+<tr><td>Bandeau « logiciel eID manquant »</td><td><span class="ui">Installer le logiciel eID</span>, ou demandez-le au service informatique.</td></tr>
+<tr><td>« La carte a refusé la signature (code PIN non confirmé) »</td><td>Réessayez ce document et tapez votre PIN quand il est demandé.</td></tr>
+<tr><td>PIN bloqué après 3 erreurs</td><td>Déblocage à la commune avec le code PUK (courrier reçu avec la carte).</td></tr>
+<tr><td>« Pas de connexion Internet (horodatage impossible) »</td><td>L'horodatage officiel nécessite Internet : vérifiez la connexion.</td></tr>
+<tr><td>« Le PDF est protégé par un mot de passe »</td><td>Demandez une version sans mot de passe à l'expéditeur.</td></tr>
+<tr><td>Vérification « Indéterminée »</td><td>Attendez 20 secondes après le lancement de Paraf, puis réessayez.</td></tr>
+<tr><td>« Windows a protégé votre ordinateur »</td><td>Voir <a href="#/installer/premiere-installation">Première installation</a>.</td></tr>
+</tbody></table></div>
+<h2 id="p15-obtenir-de-laide">Obtenir de l'aide</h2>
+<p>Si un problème persiste, envoyez au service informatique le journal technique <code>%APPDATA%\Paraf\paraf.log</code>, avec l'heure et le message affiché.</p>
+</div></article>
+
+<article class="page" id="page-16" data-path="reference/glossaire" hidden><header class="page-head"><p class="crumbs"></p><h1>Glossaire</h1><p class="lead">Les mots de la signature électronique.</p></header><div class="content">
+<div class="table-wrap"><table><thead><tr><th>Terme</th><th>Définition</th></tr></thead><tbody>
+<tr><td>eID</td><td>La carte d'identité électronique belge. Sa puce contient un certificat de signature.</td></tr>
+<tr><td>Code PIN</td><td>Le code secret de la carte (reçu par courrier). Demandé à chaque signature.</td></tr>
+<tr><td>Code PUK</td><td>Le code de déblocage de la carte, utilisé à la commune.</td></tr>
+<tr><td>Logiciel eID (middleware)</td><td>Le logiciel officiel qui permet à Windows de dialoguer avec la carte.</td></tr>
+<tr><td>Signature qualifiée (QES, QESig)</td><td>Le plus haut niveau de signature électronique en Europe : équivaut à une signature manuscrite.</td></tr>
+<tr><td>eIDAS</td><td>Le règlement européen qui encadre la signature électronique.</td></tr>
+<tr><td>PAdES</td><td>Le format européen standard de signature intégrée dans un PDF.</td></tr>
+<tr><td>Horodatage</td><td>Une preuve officielle de la date et de l'heure de la signature, fournie par un service extérieur.</td></tr>
+<tr><td>Liste de confiance</td><td>La liste officielle de l'Union européenne des prestataires de certificats reconnus. Sert à vérifier les signatures.</td></tr>
+<tr><td>EU DSS</td><td>La bibliothèque de signature de la Commission européenne, sur laquelle Paraf est construit.</td></tr>
+<tr><td>Cachet visible</td><td>Le cadre affiché sur la page (nom, date, signature manuscrite). Purement visuel.</td></tr>
+</tbody></table></div>
+</div></article>
+
+  <div class="pager" id="pager"></div>
+  <footer><span>Paraf Doc · signature électronique eID · basé sur EU DSS (Commission européenne)</span></footer>
+ </main>
+</div>
+<div id="zoom" title="Fermer"><img alt=""></div>
+<script>
+(function(){
+var NAV=[];
+document.querySelectorAll('article.page').forEach(function(el,i){var path=el.dataset.path,ix=path.lastIndexOf('/');
+ NAV.push({n:i+1,el:el,path:path,title:el.querySelector('h1').textContent,parent:ix>0?path.slice(0,ix):null});});
+var byPath={};NAV.forEach(function(p){byPath[p.path]=p;p.kids=[];});
+NAV.forEach(function(p){if(p.parent&&byPath[p.parent])byPath[p.parent].kids.push(p);});
+var tree=document.getElementById('tree'),links={};
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function build(list,ul){list.forEach(function(p){
+ var li=document.createElement('li');var row=document.createElement('div');row.className='row';
+ var a=document.createElement('a');a.href='#/'+p.path;a.textContent=p.title;links[p.path]=a;row.appendChild(a);
+ if(p.kids.length){var b=document.createElement('button');b.className='tog';b.type='button';b.setAttribute('aria-label','Déplier ou replier');
+  b.onclick=function(){li.classList.toggle('closed');};row.appendChild(b);li.classList.add('closed');}
+ li.appendChild(row);
+ if(p.kids.length){var sub=document.createElement('ul');build(p.kids,sub);li.appendChild(sub);}
+ ul.appendChild(li);});}
+build(NAV.filter(function(p){return !p.parent;}),tree);
+var cur=null;
+function art(n){return NAV[n-1].el;}
+function clearHits(){document.querySelectorAll('mark.hit').forEach(function(m){m.replaceWith(document.createTextNode(m.textContent));});}
+function show(path,anchor,hl){
+ var p=byPath[path]||NAV[0];
+ if(cur)art(cur.n).hidden=true;
+ clearHits();cur=p;var el=art(p.n);el.hidden=false;
+ var c=[],q=p.parent;while(q&&byPath[q]){c.unshift('<a href="#/'+q+'">'+esc(byPath[q].title)+'</a>');q=byPath[q].parent;}
+ el.querySelector('.crumbs').innerHTML=c.length?c.join(' › '):'';
+ Object.keys(links).forEach(function(k){links[k].classList.toggle('active',k===p.path);});
+ var a=p;while(a){links[a.path].parentNode.parentNode.classList.remove('closed');a=byPath[a.parent];}
+ var i=p.n-1,pv=NAV[i-1],nx=NAV[i+1],h='';
+ h+=pv?'<a class="prev" href="#/'+pv.path+'"><small>‹ Précédent</small><strong>'+esc(pv.title)+'</strong></a>':'<span class="empty"></span>';
+ h+=nx?'<a class="next" href="#/'+nx.path+'"><small>Suivant ›</small><strong>'+esc(nx.title)+'</strong></a>':'<span class="empty"></span>';
+ document.getElementById('pager').innerHTML=h;
+ document.title=(p.n===1?'Paraf Doc':p.title+' - Paraf Doc');
+ document.body.classList.remove('menu-open');
+ if(hl)highlight(el,hl);
+ var t=anchor?document.getElementById(anchor):null;
+ if(t){t.scrollIntoView();}else if(hl&&el.querySelector('mark.hit')){el.querySelector('mark.hit').scrollIntoView({block:'center'});}else{window.scrollTo(0,0);}
+}
+function route(){
+ var h=decodeURIComponent(location.hash.replace(/^#\/?/,'')),a='',hl='';
+ var qi=h.indexOf('?');if(qi>=0){var qs=h.slice(qi+1);h=h.slice(0,qi);
+  qs.split('&').forEach(function(kv){var s=kv.split('=');if(s[0]==='a')a=s.slice(1).join('=');if(s[0]==='hl')hl=s.slice(1).join('=');});}
+ show(byPath[h]?h:NAV[0].path,a,hl);
+}
+window.addEventListener('hashchange',route);
+function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+var INDEX=NAV.map(function(p){var t=(p.title+' \n '+art(p.n).querySelector('.content').textContent).replace(/\s+/g,' ');return{p:p,text:t,n:norm(t)};});
+var q=document.getElementById('q'),res=document.getElementById('results'),clr=document.getElementById('qClear');
+function snippet(e,terms){var i=e.n.indexOf(terms[0]);if(i<0)i=0;var s=Math.max(0,i-60),t=e.text.slice(s,s+170);
+ var nt=norm(t),on=new Array(t.length).fill(false);
+ terms.forEach(function(w){var k=0,j;while(w&&(j=nt.indexOf(w,k))>=0){for(var x=j;x<j+w.length;x++)on[x]=true;k=j+w.length;}});
+ var out='',open=false;for(var x=0;x<t.length;x++){if(on[x]&&!open){out+='<mark>';open=true;}if(!on[x]&&open){out+='</mark>';open=false;}out+=esc(t[x]);}
+ if(open)out+='</mark>';return (s>0?'… ':'')+out+'…';}
+function doSearch(){
+ var v=q.value.trim();clr.style.display=v?'block':'none';
+ if(v.length<2){res.style.display='none';tree.style.display='';return;}
+ var terms=norm(v).split(/\s+/).filter(Boolean),hits=[];
+ INDEX.forEach(function(e){if(terms.every(function(w){return e.n.indexOf(w)>=0;})){
+  var sc=terms.reduce(function(s,w){return s+(norm(e.p.title).indexOf(w)>=0?10:0)+e.n.split(w).length;},0);hits.push({e:e,sc:sc});}});
+ hits.sort(function(a,b){return b.sc-a.sc;});
+ res.innerHTML='<p class="count">'+(hits.length?hits.length+' page'+(hits.length>1?'s':'')+' trouvée'+(hits.length>1?'s':''):'Aucun résultat')+'</p>'+
+  hits.map(function(h){return '<a href="#/'+h.e.p.path+'?hl='+encodeURIComponent(v)+'"><strong>'+esc(h.e.p.title)+'</strong><small>'+snippet(h.e,terms)+'</small></a>';}).join('');
+ res.style.display='block';tree.style.display='none';
+}
+q.addEventListener('input',doSearch);
+q.addEventListener('keydown',function(ev){if(ev.key==='Escape'){q.value='';doSearch();}if(ev.key==='Enter'){var f=res.querySelector('a');if(f)location.hash=f.getAttribute('href');}});
+clr.onclick=function(){q.value='';doSearch();q.focus();};
+function highlight(el,v){var terms=norm(v).split(/\s+/).filter(function(w){return w.length>1;});if(!terms.length)return;
+ var w=document.createTreeWalker(el.querySelector('.content'),NodeFilter.SHOW_TEXT,null),nodes=[],n;while(n=w.nextNode())nodes.push(n);
+ nodes.forEach(function(node){var t=node.nodeValue,nt=norm(t),hits=[];if(nt.length!==t.length)return;
+  terms.forEach(function(x){var k=0,j;while((j=nt.indexOf(x,k))>=0){hits.push([j,j+x.length]);k=j+x.length;}});
+  if(!hits.length)return;hits.sort(function(a,b){return a[0]-b[0];});
+  var merged=[];hits.forEach(function(h){var l=merged[merged.length-1];if(l&&h[0]<=l[1])l[1]=Math.max(l[1],h[1]);else merged.push(h.slice());});
+  var frag=document.createDocumentFragment(),pos=0;
+  merged.forEach(function(h){frag.appendChild(document.createTextNode(t.slice(pos,h[0])));var m=document.createElement('mark');m.className='hit';m.textContent=t.slice(h[0],h[1]);frag.appendChild(m);pos=h[1];});
+  frag.appendChild(document.createTextNode(t.slice(pos)));node.parentNode.replaceChild(frag,node);});}
+var zoom=document.getElementById('zoom');
+document.addEventListener('click',function(ev){var t=ev.target;if(t.matches&&t.matches('img.shot')){zoom.querySelector('img').src=t.src;zoom.classList.add('on');}});
+zoom.onclick=function(){zoom.classList.remove('on');};
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape')zoom.classList.remove('on');});
+document.getElementById('menuBtn').onclick=function(){document.body.classList.toggle('menu-open');};
+route();
+})();
+</script>
+</body>
+</html>

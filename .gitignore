@@ -1,0 +1,23 @@
+# Compilation
+target/
+dist/
+build.log
+
+# Certificats et clés : jamais dans le dépôt
+# (keystore.p12 est copié depuis le dépôt DSS au moment de la compilation)
+*.p12
+*.pfx
+*.jks
+*.pem
+*.key
+
+# Secrets éventuels
+.env
+.env.*
+
+# Éditeurs
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
